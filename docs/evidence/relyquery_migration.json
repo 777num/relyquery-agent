@@ -1,0 +1,114 @@
+{
+  "project": "RelyQuery Agent",
+  "repository_name": "relyquery-agent",
+  "description_zh": "面向可靠数据查询的智能体系统",
+  "source_project": "langchain_data_agent",
+  "target_project": "relyquery-agent",
+  "upstream": "https://github.com/eosho/langchain_data_agent",
+  "source_fork": "https://github.com/777num/langchain_data_agent",
+  "source_candidate_hash_count": 107,
+  "source_candidate_files_unchanged": true,
+  "copied_source_file_count": 106,
+  "copied_by_top_level": {
+    "root": 9,
+    ".github": 1,
+    ".vscode": 1,
+    "docs": 14,
+    "scripts": 16,
+    "src": 54,
+    "tests": 11
+  },
+  "excluded_source_files_by_category": {
+    "git_history": 133,
+    "cache": 61,
+    "virtual_environment": 21370,
+    "private_logs": 13,
+    "secret_env": 1,
+    "build_output": 6,
+    "empty_credential_sample": 1
+  },
+  "modified_only_in_new_copy": [
+    ".env.example",
+    ".gitignore",
+    "README.md",
+    "docs/P1C1_VALIDATION.md",
+    "docs/P1C2_VALIDATION.md",
+    "docs/RELIABLE_ARCHITECTURE.md",
+    "docs/RELIABLE_DEMO.md",
+    "docs/RELIABLE_EVALUATION.md",
+    "docs/RELIABLE_INTERNSHIP.md",
+    "docs/RELIABLE_REAL_MODEL.md",
+    "scripts/reliable_data_demo.py",
+    "src/data_agent/config/adventure_works.yaml",
+    "src/data_agent/config/amex.yaml",
+    "src/data_agent/config/contoso.yaml",
+    "tests/test_a2a.py"
+  ],
+  "license_sha256": "769be100a6f88cdf03a8175a177221e52595f92b596d118c409a946e5dc7fbb2",
+  "lock_sha256": "7ec9e6b11f5155c638489a92933847292ed8fb220bc7d7e3f06dd059b4d70cc7",
+  "dependency_metadata_unchanged": true,
+  "package_name_preserved": "data-agent",
+  "internal_module_preserved": "data_agent",
+  "python": "3.12.15",
+  "installation": "uv sync --frozen --extra dev --python 3.12 --link-mode copy",
+  "pytest": {
+    "passed": 82,
+    "duration_seconds": 16.21,
+    "first_attempt_passed": 79,
+    "first_attempt_setup_errors": 3,
+    "first_attempt_reason": "Shared Windows pytest temp directory permission error",
+    "rerun": "Dedicated new-project --basetemp, without changing tests"
+  },
+  "ruff": {
+    "reliable_scope_passed": true,
+    "reliable_format_passed": true,
+    "full_repository_passed": false,
+    "source_findings": 229,
+    "target_findings": 229,
+    "new_diagnostics": 0
+  },
+  "mock_success": {
+    "passed": true,
+    "exit_code": 0,
+    "delivered_sales": 31377.76
+  },
+  "mock_failure": {
+    "passed": true,
+    "exit_code": 1,
+    "error_code": "NO_BUSINESS_DATA_SOURCE"
+  },
+  "real_model_requests": 0,
+  "security": {
+    "findings": [],
+    "real_env_present": false,
+    "historical_logs_copied": false,
+    "credential_sample_copied": false,
+    "ignore_probes": {
+      ".env": true,
+      ".env.local": true,
+      ".env.production": true,
+      ".venv/pyvenv.cfg": true,
+      "logs/example.json": true,
+      ".pytest_cache/example": true,
+      ".ruff_cache/example": true,
+      ".migration-checks/example": true,
+      "credentials.json": true,
+      "secret.pem": true
+    },
+    "method": "Filename and known-pattern scan; not a comprehensive DLP guarantee"
+  },
+  "git": {
+    "branch": "main",
+    "history_inherited": false,
+    "remote_configured": false,
+    "commits": 0,
+    "staged_files": 107
+  },
+  "new_delivery_files": [
+    "docs/MIGRATION_REPORT.md",
+    "docs/evidence/relyquery_migration.json"
+  ],
+  "final_project_content_file_count": 108,
+  "publishable_candidate_count": 107,
+  "local_markdown_links_valid": true
+}

@@ -1,0 +1,33 @@
+name: Offline application checks
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.12"
+  LANGSMITH_TRACING: "false"
+  LANGCHAIN_TRACING_V2: "false"
+  LANGCHAIN_TRACING: "false"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  offline:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: Install locked environment
+        run: uv sync --frozen --extra dev --python ${{ env.PYTHON_VERSION }} --link-mode copy
+      - name: Check application layers
+        run: .venv/Scripts/ruff.exe check --no-fix main.py src/data_agent/app.py src/data_agent/main_graph src/data_agent/sql_graph src/data_agent/runtime src/data_agent/evaluation src/data_agent/shared scripts/demo.py tests/integration/test_cli.py tests/sql_graph/test_lifecycle.py
+      - name: Check application formatting
+        run: .venv/Scripts/ruff.exe format --check main.py src/data_agent/app.py src/data_agent/main_graph src/data_agent/sql_graph src/data_agent/runtime src/data_agent/evaluation src/data_agent/shared scripts/demo.py tests/integration/test_cli.py tests/sql_graph/test_lifecycle.py
+      - name: Run all offline regressions
+        run: .venv/Scripts/python.exe -X utf8 -B -m pytest -q -p no:cov -p no:cacheprovider -o addopts= tests
+      - name: Inventory retained full-repository lint (non-blocking)
+        continue-on-error: true
+        run: .venv/Scripts/ruff.exe check --no-fix .

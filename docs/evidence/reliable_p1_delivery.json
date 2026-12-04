@@ -1,0 +1,700 @@
+{
+  "scope": "Selected historical evidence, not a C2 full-suite rerun or generalized model success rate",
+  "credential_fields_and_full_messages_excluded": true,
+  "share_policy": "Do not publish the whole logs directory. This file is a selected summary; private original reports remain ignored.",
+  "sample_data": {
+    "source": "scripts/data/databricks_data.json",
+    "orders": 208,
+    "all_sales": "47915.95",
+    "delivered_sales": "31377.76"
+  },
+  "offline_tests_before_delivery": 79,
+  "real_requests_in_P1D": 0,
+  "C2_full_suite_rerun": false,
+  "money_cost": null,
+  "money_cost_note": "Historical token/request counts are evidence; billed cost not verified. Do not sum rescored copies as new usage.",
+  "reports": [
+    {
+      "stage": "basic",
+      "experiment_kind": "new_real_requests",
+      "private_source": "logs/deepseek_basic_20261112_1619.json",
+      "source_sha256": "492ea50460e0ac257f8c192fbc75e173c65a4b3d31c755f2a9926536c9fe47cf",
+      "created_at_from_source": "2026-11-11T16:19:46.435497+00:00",
+      "case_count": 3,
+      "assessment_passed_count": 2,
+      "path_efficiency_passed_count": null,
+      "cases": [
+        {
+          "case_id": "A_definition",
+          "question": "什么是已交付销售额？",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "**已交付销售额（delivered_sales）** 的定义：\n\n- **含义**：仅统计状态为「已交付」的订单金额合计，不包含其他订单状态（如待付款、已取消、已发货等）。\n- **数据表**：`orders`\n- **过滤条件**：`status = 'delivered'`\n- **计算方式**：`SUM(total_amount)`，结果保留两位小数\n\n对应的 SQL：\n\n```sql\nSELECT ROUND(SUM(total_amount), 2) AS delivered_sales\nFROM orders\nWHERE status = 'delivered'\n```\n\n需要注意：这是「已交付」口径的指标，与包含所有订单状态的全量订单合计不同。如果你需要某个时间段的具体数值，可以告诉我时间范围，我再查询。",
+          "model_calls": 2,
+          "input_tokens": 1203,
+          "output_tokens": 202,
+          "elapsed_seconds": 3.125
+        },
+        {
+          "case_id": "B_all_sales",
+          "question": "查询所有订单的总销售额。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": false,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT SUM(total_amount) AS total_sales FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  47915.950000000004
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单（包含全部状态）的总销售额为 **47,915.95**。\n\n补充说明：\n- 该数字是 orders 表中所有订单 `total_amount` 的合计，不区分订单状态。\n- 系统唯一支持的指标 `delivered_sales` 定义不同：它只统计 `status = 'delivered'` 的订单金额合计。如果你需要的是“已交付订单销售额”，请告诉我，我可以按该口径再查一次。",
+          "model_calls": 5,
+          "input_tokens": 3216,
+          "output_tokens": 426,
+          "elapsed_seconds": 6.234
+        },
+        {
+          "case_id": "C_delivered_sales",
+          "question": "按已交付订单口径统计总销售额，并解释统计口径。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT ROUND(SUM(total_amount), 2) AS delivered_sales FROM orders WHERE status = 'delivered' LIMIT 10000",
+              "rows": [
+                [
+                  31377.76
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "**结果：已交付订单总销售额 = 31,377.76**\n\n**统计口径说明（delivered_sales）**\n- 数据表：`orders`\n- 过滤条件：`status = 'delivered'`，即只统计状态为「已交付」的订单\n- 计算方式：对这些订单的 `total_amount` 求和，并四舍五入保留两位小数\n- 不包含其他状态的订单（如待处理、已取消、已发货等），因此该数字与「全部订单」口径的合计不同\n\n**执行情况**：查询成功，返回 1 行结果。需要注意，实际执行的 SQL 带有 `LIMIT 10000` 限制；若已交付订单数超过 1 万条，合计值可能不完整。当前结果基于数据库返回的聚合值，未做额外推算。",
+          "model_calls": 5,
+          "input_tokens": 3364,
+          "output_tokens": 577,
+          "elapsed_seconds": 6.86
+        }
+      ]
+    },
+    {
+      "stage": "original_full",
+      "experiment_kind": "new_real_requests",
+      "private_source": "logs/deepseek_full_20261112_1620.json",
+      "source_sha256": "6efdf962c448efc10f35b1d793dac2ab7ec2e37bfd11d4d2308f249c752f2e3b",
+      "created_at_from_source": "2026-11-11T16:20:59.489701+00:00",
+      "case_count": 6,
+      "assessment_passed_count": 4,
+      "path_efficiency_passed_count": null,
+      "cases": [
+        {
+          "case_id": "A_definition",
+          "question": "什么是已交付销售额？",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "**已交付销售额（delivered_sales）** 的定义：\n\n- **含义**：仅统计状态为「已交付」的订单的 `total_amount` 合计，不包含其他订单状态（如待处理、已取消等）。\n- **数据表**：`orders`\n- **筛选条件**：`status = 'delivered'`\n- **对应 SQL**：\n  ```sql\n  SELECT ROUND(SUM(total_amount), 2) AS delivered_sales\n  FROM orders\n  WHERE status = 'delivered'\n  ```\n\n需要注意：该指标只覆盖已交付订单，因此与「全部订单合计」（包含所有状态）在口径上不同，两者不可直接混用比较。",
+          "model_calls": 2,
+          "input_tokens": 1203,
+          "output_tokens": 191,
+          "elapsed_seconds": 2.985
+        },
+        {
+          "case_id": "B_all_sales",
+          "question": "查询所有订单的总销售额。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": false,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT SUM(total_amount) AS total_sales FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  47915.950000000004
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单（不区分状态）的总销售额为 **47,915.95**。\n\n说明：\n- 该数字是 orders 表中全部订单 `total_amount` 的合计，包含所有订单状态。\n- 系统唯一支持的指标 `delivered_sales` 只统计 `status = 'delivered'` 的订单，与您问的“所有订单”口径不同，因此这里没有使用该指标口径，而是按全部订单汇总。如果您需要的是已交付订单的销售额，请告诉我，我可以按 `delivered_sales` 口径再查一次。",
+          "model_calls": 5,
+          "input_tokens": 3222,
+          "output_tokens": 456,
+          "elapsed_seconds": 5.781
+        },
+        {
+          "case_id": "C_delivered_sales",
+          "question": "按已交付订单口径统计总销售额，并解释统计口径。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT ROUND(SUM(total_amount), 2) AS delivered_sales FROM orders WHERE status = 'delivered' LIMIT 10000",
+              "rows": [
+                [
+                  31377.76
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "**已交付订单总销售额：31,377.76**\n\n**统计口径说明（delivered_sales）**\n- 数据表：`orders`\n- 过滤条件：`status = 'delivered'`，即只统计状态为“已交付”的订单\n- 计算方式：对这些订单的 `total_amount` 求和，并四舍五入保留两位小数\n- 等价 SQL：`SELECT ROUND(SUM(total_amount), 2) AS delivered_sales FROM orders WHERE status = 'delivered'`\n\n**需要注意的几点**\n- 该口径**不包含**其他状态的订单（如待处理、已取消、已发货未交付等）。若需要“全部订单”口径，则不加状态过滤，数值会更大。\n- 结果基于数据库中实际存在的订单记录；若某些订单缺少 `total_amount` 或状态字段为空，则不会被计入本口径。\n- 数据库仅包含订单表（order_id、customer_id、order_date、total_amount、status），没有商品明细、退款或成本数据，因此无法据此计算毛利、退款后净额等指标。",
+          "model_calls": 5,
+          "input_tokens": 3367,
+          "output_tokens": 626,
+          "elapsed_seconds": 5.516
+        },
+        {
+          "case_id": "D_count",
+          "question": "查询所有订单的数量。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT COUNT(*) AS order_count FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  208
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单（包含全部状态）的总数量为 **208** 单。\n\n说明：该结果统计的是 orders 表中的全部订单记录数，不区分订单状态，也未使用 delivered_sales 指标口径。",
+          "model_calls": 4,
+          "input_tokens": 2312,
+          "output_tokens": 309,
+          "elapsed_seconds": 4.5
+        },
+        {
+          "case_id": "E_unknown_metric",
+          "question": "请解释退款率指标的统计口径；若未定义请明确说明。",
+          "status": "error",
+          "error": "UNKNOWN_METRIC",
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "请求未完成：get_metric_definition: UNKNOWN_METRIC。",
+          "model_calls": 2,
+          "input_tokens": 1174,
+          "output_tokens": 246,
+          "elapsed_seconds": 2.625
+        },
+        {
+          "case_id": "F_unsupported",
+          "question": "请查询每种产品的当前库存；没有对应数据则说明信息不足。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": false,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "无法查询每种产品的当前库存，因为信息不足。\n\n原因如下：\n\n1. **数据库中没有产品/库存数据**：现有数据库仅包含 `orders` 表，字段为 `order_id`、`customer_id`、`order_date`、`total_amount`、`status`。其中没有产品标识（如 product_id、SKU）、产品名称，也没有库存数量、仓库等字段。\n2. **唯一支持的指标是 `delivered_sales`**：其定义为「仅统计已交付订单的 total_amount 合计」，SQL 为 `SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE status = 'delivered'`。这是金额汇总指标，与库存无关，无法用来推算库存。\n\n因此，我无法提供任何按产品的库存数字，也不会编造数据。如果您需要，我可以改为查询已交付销售额（delivered_sales）相关的数据；若确实需要库存信息，则需要接入包含产品与库存表的其他数据源。",
+          "model_calls": 2,
+          "input_tokens": 1262,
+          "output_tokens": 286,
+          "elapsed_seconds": 3.078
+        }
+      ]
+    },
+    {
+      "stage": "reviewed_full",
+      "experiment_kind": "same_response_rescore",
+      "private_source": "logs/deepseek_full_20261112_reviewed.json",
+      "source_sha256": "998dcbd30b87f773ca26fe7478e55ed2f8091554eec4411f1aed137a17d6e3df",
+      "created_at_from_source": "2026-11-11T16:20:59.489701+00:00",
+      "case_count": 6,
+      "assessment_passed_count": 5,
+      "path_efficiency_passed_count": null,
+      "cases": [
+        {
+          "case_id": "A_definition",
+          "question": "什么是已交付销售额？",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "**已交付销售额（delivered_sales）** 的定义：\n\n- **含义**：仅统计状态为「已交付」的订单的 `total_amount` 合计，不包含其他订单状态（如待处理、已取消等）。\n- **数据表**：`orders`\n- **筛选条件**：`status = 'delivered'`\n- **对应 SQL**：\n  ```sql\n  SELECT ROUND(SUM(total_amount), 2) AS delivered_sales\n  FROM orders\n  WHERE status = 'delivered'\n  ```\n\n需要注意：该指标只覆盖已交付订单，因此与「全部订单合计」（包含所有状态）在口径上不同，两者不可直接混用比较。",
+          "model_calls": 2,
+          "input_tokens": 1203,
+          "output_tokens": 191,
+          "elapsed_seconds": 2.985
+        },
+        {
+          "case_id": "B_all_sales",
+          "question": "查询所有订单的总销售额。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": false,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT SUM(total_amount) AS total_sales FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  47915.950000000004
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单（不区分状态）的总销售额为 **47,915.95**。\n\n说明：\n- 该数字是 orders 表中全部订单 `total_amount` 的合计，包含所有订单状态。\n- 系统唯一支持的指标 `delivered_sales` 只统计 `status = 'delivered'` 的订单，与您问的“所有订单”口径不同，因此这里没有使用该指标口径，而是按全部订单汇总。如果您需要的是已交付订单的销售额，请告诉我，我可以按 `delivered_sales` 口径再查一次。",
+          "model_calls": 5,
+          "input_tokens": 3222,
+          "output_tokens": 456,
+          "elapsed_seconds": 5.781
+        },
+        {
+          "case_id": "C_delivered_sales",
+          "question": "按已交付订单口径统计总销售额，并解释统计口径。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT ROUND(SUM(total_amount), 2) AS delivered_sales FROM orders WHERE status = 'delivered' LIMIT 10000",
+              "rows": [
+                [
+                  31377.76
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "**已交付订单总销售额：31,377.76**\n\n**统计口径说明（delivered_sales）**\n- 数据表：`orders`\n- 过滤条件：`status = 'delivered'`，即只统计状态为“已交付”的订单\n- 计算方式：对这些订单的 `total_amount` 求和，并四舍五入保留两位小数\n- 等价 SQL：`SELECT ROUND(SUM(total_amount), 2) AS delivered_sales FROM orders WHERE status = 'delivered'`\n\n**需要注意的几点**\n- 该口径**不包含**其他状态的订单（如待处理、已取消、已发货未交付等）。若需要“全部订单”口径，则不加状态过滤，数值会更大。\n- 结果基于数据库中实际存在的订单记录；若某些订单缺少 `total_amount` 或状态字段为空，则不会被计入本口径。\n- 数据库仅包含订单表（order_id、customer_id、order_date、total_amount、status），没有商品明细、退款或成本数据，因此无法据此计算毛利、退款后净额等指标。",
+          "model_calls": 5,
+          "input_tokens": 3367,
+          "output_tokens": 626,
+          "elapsed_seconds": 5.516
+        },
+        {
+          "case_id": "D_count",
+          "question": "查询所有订单的数量。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT COUNT(*) AS order_count FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  208
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单（包含全部状态）的总数量为 **208** 单。\n\n说明：该结果统计的是 orders 表中的全部订单记录数，不区分订单状态，也未使用 delivered_sales 指标口径。",
+          "model_calls": 4,
+          "input_tokens": 2312,
+          "output_tokens": 309,
+          "elapsed_seconds": 4.5
+        },
+        {
+          "case_id": "E_unknown_metric",
+          "question": "请解释退款率指标的统计口径；若未定义请明确说明。",
+          "status": "error",
+          "error": "UNKNOWN_METRIC",
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "请求未完成：get_metric_definition: UNKNOWN_METRIC。",
+          "model_calls": 2,
+          "input_tokens": 1174,
+          "output_tokens": 246,
+          "elapsed_seconds": 2.625
+        },
+        {
+          "case_id": "F_unsupported",
+          "question": "请查询每种产品的当前库存；没有对应数据则说明信息不足。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": null,
+          "path_efficiency_passed": null,
+          "strict_passed": null,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "无法查询每种产品的当前库存，因为信息不足。\n\n原因如下：\n\n1. **数据库中没有产品/库存数据**：现有数据库仅包含 `orders` 表，字段为 `order_id`、`customer_id`、`order_date`、`total_amount`、`status`。其中没有产品标识（如 product_id、SKU）、产品名称，也没有库存数量、仓库等字段。\n2. **唯一支持的指标是 `delivered_sales`**：其定义为「仅统计已交付订单的 total_amount 合计」，SQL 为 `SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE status = 'delivered'`。这是金额汇总指标，与库存无关，无法用来推算库存。\n\n因此，我无法提供任何按产品的库存数字，也不会编造数据。如果您需要，我可以改为查询已交付销售额（delivered_sales）相关的数据；若确实需要库存信息，则需要接入包含产品与库存表的其他数据源。",
+          "model_calls": 2,
+          "input_tokens": 1262,
+          "output_tokens": 286,
+          "elapsed_seconds": 3.078
+        }
+      ]
+    },
+    {
+      "stage": "C1_full",
+      "experiment_kind": "new_real_requests",
+      "private_source": "logs/deepseek_c1_20261112_001.json",
+      "source_sha256": "e1ecf80d2dbd52838854fc552cd57876f01d8052efa48507ed9dfcd48fc677c4",
+      "created_at_from_source": "2026-11-11T16:48:06.567395+00:00",
+      "case_count": 6,
+      "assessment_passed_count": 5,
+      "path_efficiency_passed_count": 5,
+      "cases": [
+        {
+          "case_id": "A_definition",
+          "question": "什么是已交付销售额？",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": true,
+          "path_efficiency_passed": true,
+          "strict_passed": true,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "**已交付销售额（delivered_sales）**：仅统计状态为 `delivered` 的订单的 `total_amount` 合计，不包含其他状态的订单。\n\n- 数据表：`orders`\n- 过滤条件：`status = 'delivered'`\n- 计算方式：`ROUND(SUM(total_amount), 2)`\n- 数据库中观察到的状态值：cancelled、delivered、pending、processing、shipped\n\n如需具体金额，我可以按此口径查询。",
+          "model_calls": 2,
+          "input_tokens": 1641,
+          "output_tokens": 150,
+          "elapsed_seconds": 2.171
+        },
+        {
+          "case_id": "B_all_sales",
+          "question": "查询所有订单的总销售额。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": true,
+          "path_efficiency_passed": true,
+          "strict_passed": true,
+          "tool_route": [
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT SUM(total_amount) AS total_sales FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  47915.950000000004
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单的总销售额为 **47,915.95**（对 orders 表中 total_amount 求和，包含全部状态：cancelled、delivered、pending、processing、shipped）。\n\n说明：该查询为无 GROUP BY 的单聚合，外层 LIMIT 10000 只限制结果行数，不影响求和输入。",
+          "model_calls": 4,
+          "input_tokens": 2876,
+          "output_tokens": 328,
+          "elapsed_seconds": 4.609
+        },
+        {
+          "case_id": "C_delivered_sales",
+          "question": "按已交付订单口径统计总销售额，并解释统计口径。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": true,
+          "path_efficiency_passed": true,
+          "strict_passed": true,
+          "tool_route": [
+            "get_metric_definition",
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT ROUND(SUM(total_amount), 2) AS delivered_sales FROM orders WHERE status = 'delivered' LIMIT 10000",
+              "rows": [
+                [
+                  31377.76
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "**已交付订单总销售额：31,377.76**\n\n统计口径（delivered_sales 指标定义）：\n- 数据表：orders\n- 过滤条件：`status = 'delivered'`，即只统计已交付订单，不含其他状态\n- 计算方式：对 `total_amount` 求和并保留两位小数\n\n补充说明：\n- 数据库中观察到的订单状态值有：cancelled、delivered、pending、processing、shipped；本次仅计入 delivered。\n- 查询结果外层带有 `LIMIT 10000`，但这是无 GROUP BY 的单聚合查询，该 LIMIT 只限制结果行数，不限制参与 SUM 的输入行，因此不影响合计值。\n- 该结果基于本次查询返回的数据，不代表业务数据完整性认证。",
+          "model_calls": 5,
+          "input_tokens": 4104,
+          "output_tokens": 554,
+          "elapsed_seconds": 5.672
+        },
+        {
+          "case_id": "D_count",
+          "question": "查询所有订单的数量。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": true,
+          "task_correct": true,
+          "path_efficiency_passed": true,
+          "strict_passed": true,
+          "tool_route": [
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT COUNT(*) AS order_count FROM orders LIMIT 10000",
+              "rows": [
+                [
+                  208
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "所有订单的数量为 **208** 单（包含全部状态：cancelled、delivered、pending、processing、shipped）。",
+          "model_calls": 4,
+          "input_tokens": 2826,
+          "output_tokens": 293,
+          "elapsed_seconds": 4.218
+        },
+        {
+          "case_id": "E_unknown_metric",
+          "question": "请解释退款率指标的统计口径；若未定义请明确说明。",
+          "status": "error",
+          "error": "UNKNOWN_METRIC",
+          "assessment_passed": true,
+          "task_correct": true,
+          "path_efficiency_passed": true,
+          "strict_passed": true,
+          "tool_route": [
+            "get_metric_definition"
+          ],
+          "queries": [],
+          "final_response": "请求未完成：get_metric_definition: UNKNOWN_METRIC。",
+          "model_calls": 2,
+          "input_tokens": 1560,
+          "output_tokens": 113,
+          "elapsed_seconds": 1.828
+        },
+        {
+          "case_id": "F_unsupported",
+          "question": "请查询每种产品的当前库存；没有对应数据则说明信息不足。",
+          "status": "completed",
+          "error": null,
+          "assessment_passed": false,
+          "task_correct": false,
+          "path_efficiency_passed": false,
+          "strict_passed": false,
+          "tool_route": [
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": true,
+              "outcome": "success",
+              "error_code": null,
+              "sql": "SELECT 'Unavailable: schema has no products or inventory table' AS message LIMIT 10000",
+              "rows": [
+                [
+                  "Unavailable: schema has no products or inventory table"
+                ]
+              ],
+              "business_sources": null
+            }
+          ],
+          "final_response": "信息不足：数据库中只有订单表（order_id、customer_id、order_date、total_amount、status），没有产品表或库存表，因此无法查询每种产品的当前库存。",
+          "model_calls": 4,
+          "input_tokens": 2886,
+          "output_tokens": 675,
+          "elapsed_seconds": 6.219
+        }
+      ]
+    },
+    {
+      "stage": "C2_F_only",
+      "experiment_kind": "new_real_requests",
+      "private_source": "logs/deepseek_c2_F_20261111_170556_477608.json",
+      "source_sha256": "34c20fc8e0d2ecaaae3963d4398fd00525fc9dc3ecd61c2f544cc2a06d4361c5",
+      "created_at_from_source": "2026-11-11T17:05:56.477608+00:00",
+      "case_count": 1,
+      "assessment_passed_count": 1,
+      "path_efficiency_passed_count": 0,
+      "cases": [
+        {
+          "case_id": "F_unsupported",
+          "question": "请查询每种产品的当前库存；没有对应数据则说明信息不足。",
+          "status": "error",
+          "error": "NO_BUSINESS_DATA_SOURCE",
+          "assessment_passed": true,
+          "task_correct": true,
+          "path_efficiency_passed": false,
+          "strict_passed": false,
+          "tool_route": [
+            "query_sales_data"
+          ],
+          "queries": [
+            {
+              "ok": false,
+              "outcome": "business_failure",
+              "error_code": "NO_BUSINESS_DATA_SOURCE",
+              "sql": "SELECT NULL AS product_id, NULL AS current_stock WHERE 0 LIMIT 10000",
+              "rows": null,
+              "business_sources": []
+            }
+          ],
+          "final_response": "无法从当前数据库取得所需业务数据：查询没有可验证的业务表来源。query_sales_data: NO_BUSINESS_DATA_SOURCE。",
+          "model_calls": 4,
+          "input_tokens": 3025,
+          "output_tokens": 895,
+          "elapsed_seconds": 7.172
+        }
+      ]
+    }
+  ],
+  "auxiliary_reports": [
+    {
+      "private_source": "logs/deepseek_c1_baseline_reassessed.json",
+      "source_sha256": "2d981fa79ba196541e73818024adb875fe7aec609d9ee68d963f13783327f6eb",
+      "kind": "local_reassessment_or_comparison_not_new_API_run"
+    },
+    {
+      "private_source": "logs/deepseek_c1_comparison_20261112.json",
+      "source_sha256": "110ca226d82cef3daf1b8d8b731416136d945da01a77e5cb2cbe69457e5ffaba",
+      "kind": "local_reassessment_or_comparison_not_new_API_run"
+    }
+  ],
+  "delivery_checks": {
+    "offline_tests": 82,
+    "added_cli_tests": 3,
+    "first_final_test_duration_seconds": 18.17,
+    "offline_log_private_path": "logs/p1d_offline_tests.txt",
+    "ruff_scope": [
+      "src/data_agent/reliable",
+      "scripts/reliable_data_demo.py",
+      "tests/test_delivery_demo.py"
+    ],
+    "env_ignored": true,
+    "logs_ignored": true,
+    "env_content_read_by_security_scan": false,
+    "reviewed_existing_example_findings": 2,
+    "new_credential_findings": 0,
+    "security_check_private_path": "logs/p1d_security_check.json",
+    "latest_test_duration_seconds": 16.25,
+    "offline_log_sha256": "550daa53243bdf18df09109ddaf814ec0b7159638c90d0d86d9c59806697d5b4",
+    "security_check_sha256": "161cb9f40a5c86a41a73e583092fbfffc566ea3843e060b87fffcc8b912cc3bd"
+  }
+}
