@@ -13,4 +13,4 @@
 
 .env、完整 logs、.venv、缓存和 .migration-checks 被忽略。历史材料中的旧路径和行号不适用当前代码，以 debugging.md 为准。
 
-最终本地验收为 **87 passed in 20.27s**，成功/失败 Demo 退出码为0/1；主线 Ruff、格式、依赖检查通过。上游遗留层全仓 lint 尚有156项。CI只做了配置检查，未在GitHub运行。
+最终本地验收为 **87 passed in 20.27s**，成功/失败 Demo 退出码为0/1；主线 Ruff、格式、依赖检查通过。上游遗留层全仓 lint 尚有156项。发布后的 [GitHub CI](https://github.com/777num/relyquery-agent/actions/runs/47357847029) 已完成并通过，执行离线回归和主线 Ruff 检查。
